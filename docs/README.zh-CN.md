@@ -4,6 +4,17 @@
 
 **用真实的服务请求，判断哪条线路适合你常用的 AI 工具。** AI Connectivity Lab 逐条测试 Clash/Mihomo 代理，从公开网页和 API 一直查到已登录的 CLI。在一次扫描里就能看到哪些线路覆盖了所选服务、请求耗时，以及失败发生在哪一步。
 
+![AI Connectivity Lab 对比七条示例线路的网页和 API 检测结果](images/web-api-scan.jpg)
+
+*两张截图均使用示例线路和结果。*
+
+<details>
+<summary>查看 CLI 检测结果与脱敏出口信息</summary>
+
+![节点详情中的脱敏出口 IP，以及 CLI 的限流、模型回复和超时结果](images/cli-and-exit-details.png)
+
+</details>
+
 ## 检测范围
 
 | 层级 | 内置检测 | 结果含义 |

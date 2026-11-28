@@ -4,6 +4,17 @@
 
 **Compare network paths for AI tools using real service checks.** AI Connectivity Lab tests each Clash/Mihomo route against the services you use, from public web pages and APIs to authenticated CLI requests. A single scan shows which routes reach the services you selected, how long requests take, and where to investigate a failure.
 
+![AI Connectivity Lab comparing web and API results across seven example routes](docs/images/web-api-scan.jpg)
+
+*The screenshots use example routes and results.*
+
+<details>
+<summary>See CLI results and masked exit details</summary>
+
+![CLI results showing a rate limit, a model reply, and a timeout beside a masked exit address](docs/images/cli-and-exit-details.png)
+
+</details>
+
 ## What you can check
 
 | Layer | Built-in checks | What the result tells you |
