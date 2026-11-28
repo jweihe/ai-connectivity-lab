@@ -17,12 +17,23 @@
 
 ## macOS 快速开始
 
-1. 在 [GitHub Releases](../../../releases/latest) 下载并打开 `.dmg`，把 **AI Connectivity Lab** 拖入「应用程序」。发布包面向 Apple 芯片和 macOS 13 或更新版本，使用临时签名。若系统要求 Apple 公证，可在本机按下文说明构建。
+1. 在 [GitHub Releases](../../../releases/latest) 下载并打开 `.dmg`，把 **AI Connectivity Lab** 拖入「应用程序」。发布包面向 Apple 芯片和 macOS 13 或更新版本，使用临时签名。如果 macOS 拦截首次打开，请按下方步骤操作。
 2. 在 App 里勾选检测项。默认只勾选公开网页和 API。选中 CLI 检测后，工具会用本机已登录的客户端发送短提示词，可能计入用量。
 3. ClashX Meta 用户可读取当前配置和已安装内核。其他客户端可在 **配置与扩展** 里手动选择含内联 `proxies` 的 YAML 和可执行的 Mihomo 内核。如果配置只通过 `proxy-providers` 加载节点，请先准备含实际节点定义的本地 YAML。
 4. 开始扫描，点选节点查看详情。需要出口归属和风险信号时，再开启出口查询。
 
 App 内置检测代码，运行依赖本机的 Python 3.9+、Ruby、curl 和 Mihomo 内核。启用 CLI 项目前请先安装并登录对应的客户端。
+
+
+### 如果 macOS 提示 Apple 无法验证 App
+
+从本项目的 GitHub Releases 下载后，先把 App 拖进「应用程序」。
+
+1. 从「应用程序」打开 **AI Connectivity Lab**。看到提示时，点「完成」。
+2. 打开 **系统设置 → 隐私与安全性**，向下滚动，在 AI Connectivity Lab 的提示旁点 **「仍要打开」**。
+3. 在弹窗中确认「打开」。如果没看到「仍要打开」，回到「应用程序」再尝试打开一次，再返回设置页面。
+
+macOS 会为这个 App 保存放行例外。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
 
 ## 命令行与自定义检测
 

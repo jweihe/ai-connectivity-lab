@@ -17,12 +17,23 @@ Candidates are ranked by passed checks and request latency. CLI checks and IP lo
 
 ## Get started on macOS
 
-1. Download the `.dmg` from [GitHub Releases](../../releases/latest), open it, and drag **AI Connectivity Lab** into **Applications**. The release build targets Apple silicon and macOS 13 or newer. It uses an ad hoc signature. If Gatekeeper requires notarization, use the local build instructions below.
+1. Download the `.dmg` from [GitHub Releases](../../releases/latest), open it, and drag **AI Connectivity Lab** into **Applications**. The release build targets Apple silicon and macOS 13 or newer. It uses an ad hoc signature. If macOS blocks the first launch, follow the steps below.
 2. Open the app and choose your checks. By default, the app selects public web and API checks. Add CLI checks when you want to test a signed-in client. These checks send a short prompt and may count toward usage.
 3. For ClashX Meta, the scanner looks for the active configuration and installed core. For other clients, select a YAML file with inline `proxies` and an executable Mihomo core in the advanced settings. Configurations using only `proxy-providers` need a local YAML containing the actual node definitions.
 4. Start the scan and select a row to inspect the results. Enable the exit lookup when you need attribution or risk signals.
 
 The app bundles the scanner code. It uses the Mac's Python 3.9+, Ruby and curl, plus a locally available Mihomo core. Install and sign into each CLI before enabling its check. The app interface is currently in Simplified Chinese.
+
+
+### If macOS says it cannot verify the app
+
+After downloading from the project's GitHub Releases, move the app to **Applications** before opening it.
+
+1. Open **AI Connectivity Lab** from **Applications**. If macOS shows a warning, dismiss it.
+2. Go to **System Settings → Privacy & Security**. Scroll down and click **Open Anyway** for AI Connectivity Lab.
+3. Confirm **Open** when prompted. If **Open Anyway** is missing, try opening the app from **Applications** again and return to the settings page.
+
+macOS saves an exception for this app. [Apple Support](https://support.apple.com/en-us/102445)
 
 ## Command line and custom checks
 
