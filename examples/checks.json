@@ -1,0 +1,8 @@
+[
+  {
+    "id": "example-web",
+    "label": "示例 HTTPS 网站",
+    "url": "https://example.com/",
+    "statuses": [200]
+  }
+]

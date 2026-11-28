@@ -1,0 +1,37 @@
+{
+  "name": "Gemini and Antigravity Apps",
+  "dnsEnabled": false,
+  "trafficLoggingEnabled": false,
+  "closeToMenuBar": true,
+  "runAtStartup": false,
+  "proxyConfigs": [
+    {
+      "id": "clash-local",
+      "name": "Local Clash SOCKS5",
+      "type": "socks5",
+      "host": "127.0.0.1",
+      "port": 7890,
+      "sendDomain": false
+    }
+  ],
+  "proxyRules": [
+    {
+      "name": "Gemini Mac App",
+      "processNames": "com.google.GeminiMacOS",
+      "targetHosts": "*",
+      "targetPorts": "443",
+      "protocol": "TCP",
+      "action": "clash-local",
+      "enabled": true
+    },
+    {
+      "name": "Antigravity Desktop and bundled helpers",
+      "processNames": "com.google.antigravity; /Applications/Antigravity.app/*",
+      "targetHosts": "*",
+      "targetPorts": "443",
+      "protocol": "TCP",
+      "action": "clash-local",
+      "enabled": true
+    }
+  ]
+}
