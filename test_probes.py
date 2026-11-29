@@ -39,15 +39,27 @@ class ProbeTests(unittest.TestCase):
         with patch('probes.scan.curl', return_value=(200, 0.4, (probes.IP_URL, raw))):
             geo = probes.inspect_ip(12345)
         self.assertEqual(geo['signals'], ['机房'])
+        self.assertEqual(geo['assessment'], 'flagged')
+        self.assertEqual(geo['checked_flags'], 1)
         self.assertEqual(geo['ip'], '203.0.×.×')
         self.assertNotIn('203.0.113.75', json.dumps(geo))
         self.assertEqual(probes.masked_ip('2001:db8:1:2:3:4:5:6'), '2001:0db8:0001:…')
+
+    def test_no_flags_requires_all_classifications(self):
+        data = {'ip': '203.0.113.75', 'isp': {}, 'location': {}, 'risk': {'is_proxy': False}}
+        with patch('probes.scan.curl', return_value=(200, 0.4, (probes.IP_URL, json.dumps(data)))):
+            self.assertEqual(probes.inspect_ip(12345)['assessment'], 'partial')
+        data['risk'].update(is_vpn=False, is_tor=False, is_datacenter=False, risk_score=7)
+        with patch('probes.scan.curl', return_value=(200, 0.4, (probes.IP_URL, json.dumps(data)))):
+            geo = probes.inspect_ip(12345)
+        self.assertEqual((geo['assessment'], geo['checked_flags'], geo['risk_score']), ('no_flags', 4, 7))
 
     def test_cloudflare_fallback_does_not_claim_risk_data(self):
         replies = [(0, 0, ''), (200, 0.5, (probes.TRACE_URL, 'ip=203.0.113.75\nloc=CA\n'))]
         with patch('probes.scan.curl', side_effect=replies):
             geo = probes.inspect_ip(7890)
         self.assertEqual(geo['source'], 'Cloudflare')
+        self.assertEqual(geo['assessment'], 'unavailable')
         self.assertEqual(geo['signals'], ['风险标记未取得'])
         self.assertNotIn('203.0.113.75', json.dumps(geo))
 

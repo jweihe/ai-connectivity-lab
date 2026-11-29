@@ -4,16 +4,9 @@
 
 **用真实的服务请求，判断哪条线路适合你常用的 AI 工具。** AI Connectivity Lab 逐条测试 Clash/Mihomo 代理，从公开网页和 API 一直查到已登录的 CLI。在一次扫描里就能看到哪些线路覆盖了所选服务、请求耗时，以及失败发生在哪一步。
 
-![AI Connectivity Lab 对比七条示例线路的网页和 API 检测结果](images/web-api-scan.jpg)
+![新版 macOS 工作台，左侧为检测分组，中间为线路列表，右侧是节点详情](images/route-workspace.jpg)
 
-*两张截图均使用示例线路和结果。*
-
-<details>
-<summary>查看 CLI 检测结果与脱敏出口信息</summary>
-
-![节点详情中的脱敏出口 IP，以及 CLI 的限流、模型回复和超时结果](images/cli-and-exit-details.png)
-
-</details>
+*离线示例，使用示例线路和结果。*
 
 ## 检测范围
 
@@ -26,14 +19,20 @@
 
 候选节点按通过项数和请求耗时排序。CLI 与出口查询按需开启，只复测有限数量的候选，跳过的项目显示为「未测」。已核实的配额或限流响应计为可达。单凭 HTTP 拒绝无法确定原因或账号资格。桌面 App 的登录和对话请在对应 App 中验证。
 
+### 出口风险信号与 Claude 专项
+
+打开出口查询后，工具会显示 IPQuery 已命中的 VPN、代理、Tor 和机房标记，以及资料覆盖情况和来源评分。资料缺失时会单独提示。评分用于辅助排查，账号状态以服务商反馈为准。[IPQuery 字段说明](https://ipquery.io/developers/fields)
+
+点左侧「Claude 专项」，或运行 `ai-connectivity scan --preset claude --ip`，可测试 Claude 网页和 Anthropic API，并按需查询出口。可另选 Claude Code，或传入 `--check claude-cli`，检测本机已登录的客户端。认证失败、访问受限和限流会分别显示。[Anthropic 错误码说明](https://platform.claude.com/docs/en/api/errors)
+
 ## macOS 快速开始
 
 1. 在 [GitHub Releases](../../../releases/latest) 下载并打开 `.dmg`，把 **AI Connectivity Lab** 拖入「应用程序」。发布包面向 Apple 芯片和 macOS 13 或更新版本，使用临时签名。如果 macOS 拦截首次打开，请按下方步骤操作。
-2. 在 App 里勾选检测项。默认只勾选公开网页和 API。选中 CLI 检测后，工具会用本机已登录的客户端发送短提示词，可能计入用量。
+2. 打开 App 可先点「打开离线示例」，也可以直接勾选检测项。默认只勾选公开网页和 API。选中 CLI 检测后，工具会用本机已登录的客户端发送短提示词，可能计入用量。
 3. ClashX Meta 用户可读取当前配置和已安装内核。其他客户端可在 **配置与扩展** 里手动选择含内联 `proxies` 的 YAML 和可执行的 Mihomo 内核。如果配置只通过 `proxy-providers` 加载节点，请先准备含实际节点定义的本地 YAML。
-4. 开始扫描，点选节点查看详情。需要出口归属和风险信号时，再开启出口查询。
+4. 开始检测后，可搜索和筛选线路，在右侧查看详情，并按需导出 JSON。需要出口归属或风险信号时，再开启出口查询。
 
-App 内置检测代码，运行依赖本机的 Python 3.9+、Ruby、curl 和 Mihomo 内核。启用 CLI 项目前请先安装并登录对应的客户端。
+App 内置检测代码。真实检测依赖本机的 Python 3.9+、curl 和 Mihomo 内核。YAML 配置通过 Ruby 读取，JSON 配置可直接使用。启用 CLI 项目前请先安装并登录对应的客户端。
 
 
 ### 如果 macOS 提示 Apple 无法验证 App
@@ -46,23 +45,38 @@ App 内置检测代码，运行依赖本机的 Python 3.9+、Ruby、curl 和 Mih
 
 macOS 会为这个 App 保存放行例外。[Apple 官方说明](https://support.apple.com/zh-cn/102445)
 
-## 命令行与自定义检测
+## CLI 与 Python
 
-结构化扫描器向标准输出写入 JSON Lines。可以用自己的配置运行、查看检测目录，或只测所需服务。
+在源码目录用 Python 3.9 或更新版本安装命令和 Python 包。
 
 ```sh
-python3 probes.py --profile /path/to/config.yaml --core /path/to/mihomo
-python3 probes.py --catalog
-python3 probes.py --check codex-cli --check claude-web --check openai-api
-python3 probes.py --check gemini --check agy --ip
-python3 probes.py --catalog-file examples/checks.json --check example-web
+python3 -m pip install .
+ai-connectivity demo
+ai-connectivity doctor --profile /path/to/config.yaml --core /path/to/mihomo
+ai-connectivity checks
+ai-connectivity scan --profile /path/to/config.yaml --core /path/to/mihomo
+ai-connectivity scan --check gemini --check agy --ip --format csv -o report.csv
 ```
 
-`--group` 按 Clash 策略组筛选，`--node` 按完整节点名筛选，`--limit` 控制进入 CLI 和出口复测的候选数。只选 CLI 时，候选数同样有上限。
+`demo` 使用离线示例。`doctor` 检查本地依赖和配置，无需访问 AI 服务。用 `--group` 指定策略组，重复传入 `--node` 或 `--check` 选择线路或服务，用 `--limit` 控制 CLI 和出口复测候选数。`--format json` 导出完整报告，`--format jsonl` 流式输出事件。
 
-可在 App 的 **配置与扩展 → 自定义检测 JSON** 导入目录，也可在终端用 `--catalog-file` 指定。[示例](../examples/checks.json) 包含 HTTPS URL、唯一 ID、显示名和允许的状态码。URL 不能包含账号凭据、查询参数或片段。HTTP 检测只跟随 HTTPS 跳转，并且只接受来自预期最终域名的结果。
+```python
+from ai_connectivity_lab import demo_report, run_scan
 
-保留 `Scan Nodes.command` 作为 Google 搜索、Gemini 网页和 `agy` 联合扫描的快捷方式。先登录 `agy`，再双击运行。也可在终端执行 `python3 scan.py`，并使用相同的配置和内核参数。用 `--model` 指定 `agy` 检测模型。
+print(demo_report().to_json())
+
+report = run_scan(
+    profile="/path/to/config.yaml",
+    core="/path/to/mihomo",
+    checks=["gemini", "openai-api"],
+)
+for route in report.nodes:
+    print(route["name"], route["checks"])
+```
+
+`on_event` 接收进度事件，`cancel` 接收 `threading.Event`，用于取消并读取已完成的结果。`ScanReport` 也支持 `as_dict()` 和 `to_csv()`。macOS 导出使用相同的 JSON 结构。
+
+在 App 左侧的「管理自定义检测」里可以添加、编辑或删除 HTTPS 检测。检测项保存在本机，也可导入或导出 JSON，与 CLI 和 Python 入口共用。例如 CLI 用 `--catalog-file examples/checks.json` 加载目录。[示例目录](../examples/checks.json) 包含 HTTPS URL、唯一 ID、名称和允许的状态码，URL 不含账号信息、查询参数或片段。仍可通过 `probes.py` 使用旧的 JSON Lines 入口，或双击 `Scan Nodes.command` 启动原有扫描。
 
 ## 隐私与流量范围
 
